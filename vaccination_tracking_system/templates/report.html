@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Vaccination Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-chart-bar me-2"></i>Vaccination Reports</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Generate Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('download_report', report_type='all_vaccinations') }}" class="btn btn-primary">
+                        <i class="fas fa-download me-2"></i>Download All Vaccinations (CSV)
+                    </a>
+                    <a href="{{ url_for('download_report', report_type='vaccine_summary') }}" class="btn btn-success">
+                        <i class="fas fa-download me-2"></i>Download Vaccine Summary (CSV)
+                    </a>
+                    <a href="{{ url_for('download_report', report_type='user_summary') }}" class="btn btn-warning">
+                        <i class="fas fa-download me-2"></i>Download User Summary (CSV)
+                    </a>
+                    <a href="{{ url_for('download_report', report_type='upcoming_doses') }}" class="btn btn-info">
+                        <i class="fas fa-download me-2"></i>Download Upcoming Doses (CSV)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Report Statistics</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Records
+                        <span class="badge bg-primary rounded-pill">{{ report_stats.total_records }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Unique Users
+                        <span class="badge bg-success rounded-pill">{{ report_stats.unique_users }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Vaccine Types
+                        <span class="badge bg-warning rounded-pill">{{ report_stats.vaccine_types }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        This Month
+                        <span class="badge bg-info rounded-pill">{{ report_stats.this_month }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Vaccination Summary by Vaccine Type</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Vaccine Name</th>
+                                <th>Manufacturer</th>
+                                <th>Total Doses</th>
+                                <th>Unique Users</th>
+                                <th>Avg Doses per User</th>
+                                <th>Last Administered</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for summary in vaccine_summary %}
+                            <tr>
+                                <td>{{ summary.vaccine_name }}</td>
+                                <td>{{ summary.manufacturer }}</td>
+                                <td><span class="badge bg-primary">{{ summary.total_doses }}</span></td>
+                                <td><span class="badge bg-success">{{ summary.unique_users }}</span></td>
+                                <td>{{ "%.1f"|format(summary.avg_doses) }}</td>
+                                <td>{{ summary.last_administered.strftime('%Y-%m-%d') if summary.last_administered else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">User Vaccination Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>User Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Total Vaccinations</th>
+                                <th>Different Vaccines</th>
+                                <th>Last Vaccination</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in user_summary %}
+                            <tr>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.age }}</td>
+                                <td>{{ user.gender }}</td>
+                                <td><span class="badge bg-primary">{{ user.total_vaccinations }}</span></td>
+                                <td><span class="badge bg-info">{{ user.different_vaccines }}</span></td>
+                                <td>{{ user.last_vaccination.strftime('%Y-%m-%d') if user.last_vaccination else 'None' }}</td>
+                                <td>
+                                    {% if user.last_vaccination %}
+                                        {% if (today - user.last_vaccination).days < 30 %}
+                                            <span class="badge bg-success">Recent</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Due</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-danger">No Records</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Age Group Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="ageGroupChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Gender Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="genderChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Age Group Chart
+const ctx1 = document.getElementById('ageGroupChart').getContext('2d');
+new Chart(ctx1, {
+    type: 'bar',
+    data: {
+        labels: {{ age_groups.labels | safe }},
+        datasets: [{
+            label: 'Users',
+            data: {{ age_groups.counts | safe }},
+            backgroundColor: '#36A2EB'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Gender Chart
+const ctx2 = document.getElementById('genderChart').getContext('2d');
+new Chart(ctx2, {
+    type: 'pie',
+    data: {
+        labels: {{ gender_dist.labels | safe }},
+        datasets: [{
+            data: {{ gender_dist.counts | safe }},
+            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

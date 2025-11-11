@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4"><i class="fas fa-shield-virus me-3"></i>Vaccination Tracker System</h1>
+            <p class="lead">Manage and track vaccination details for users and monitor upcoming and missed doses.</p>
+            <hr class="my-4">
+            <p>Keep track of vaccination records, generate reports, and ensure everyone stays up to date with their immunizations.</p>
+            <a class="btn btn-light btn-lg" href="{{ url_for('dashboard') }}" role="button">
+                <i class="fas fa-chart-dashboard me-2"></i>View Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Add New User</h5>
+                <p class="card-text">Register new users in the vaccination tracking system.</p>
+                <a href="{{ url_for('add_user') }}" class="btn btn-primary">Add User</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-syringe fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Add Vaccine</h5>
+                <p class="card-text">Add new vaccines and vaccination records to the system.</p>
+                <a href="{{ url_for('add_vaccine') }}" class="btn btn-success">Add Vaccine</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-bar fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">View Reports</h5>
+                <p class="card-text">Generate comprehensive vaccination reports and analytics.</p>
+                <a href="{{ url_for('report') }}" class="btn btn-warning">View Reports</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search Users</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('search_users') }}">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="search_term" placeholder="Search by user name..." required>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if users %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Search Results</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.age }}</td>
+                                <td>{{ user.gender }}</td>
+                                <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

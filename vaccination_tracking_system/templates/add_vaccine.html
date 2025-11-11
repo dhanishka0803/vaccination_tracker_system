@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Add Vaccine - Vaccination Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-syringe me-2"></i>Add New Vaccine</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="vaccine_name" class="form-label">Vaccine Name</label>
+                        <input type="text" class="form-control" id="vaccine_name" name="vaccine_name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="manufacturer" class="form-label">Manufacturer</label>
+                        <input type="text" class="form-control" id="manufacturer" name="manufacturer" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>Add Vaccine
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Available Vaccines</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Vaccine Name</th>
+                                <th>Manufacturer</th>
+                                <th>Added Date</th>
+                                <th>Total Doses Given</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vaccine in vaccines %}
+                            <tr>
+                                <td>{{ vaccine.id }}</td>
+                                <td>{{ vaccine.vaccine_name }}</td>
+                                <td>{{ vaccine.manufacturer }}</td>
+                                <td>{{ vaccine.created_at.strftime('%Y-%m-%d') if vaccine.created_at else 'N/A' }}</td>
+                                <td>
+                                    <span class="badge bg-primary">
+                                        {{ vaccine.total_doses if vaccine.total_doses else 0 }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Vaccinations</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>User</th>
+                                <th>Vaccine</th>
+                                <th>Dose #</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vaccination in recent_vaccinations %}
+                            <tr>
+                                <td>{{ vaccination.dose_date.strftime('%Y-%m-%d') if vaccination.dose_date else 'N/A' }}</td>
+                                <td>{{ vaccination.user_name }}</td>
+                                <td>{{ vaccination.vaccine_name }}</td>
+                                <td>
+                                    <span class="badge bg-info">Dose {{ vaccination.dose_number }}</span>
+                                </td>
+                                <td>
+                                    {% if vaccination.dose_date and vaccination.dose_date <= today %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Scheduled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
